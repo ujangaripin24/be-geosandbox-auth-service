@@ -55,5 +55,11 @@ module.exports = {
   },
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable("tbl_users");
+    await queryInterface.sequelize.query(
+      'DROP TYPE IF EXISTS "enum_tbl_users_provider";',
+    );
+    await queryInterface.sequelize.query(
+      'DROP TYPE IF EXISTS "enum_tbl_users_role";',
+    );
   },
 };
