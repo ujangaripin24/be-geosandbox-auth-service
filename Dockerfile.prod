@@ -1,0 +1,21 @@
+ARG NODE_VERSION=24.16.0
+
+FROM node:${NODE_VERSION}-alpine
+
+ENV NODE_ENV=production
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+
+RUN npm install --omit=dev && npm cache clean --force
+
+COPY --chown=node:node . .
+
+RUN mkdir -p /usr/src/app/src/logs && chown -R node:node /usr/src/app
+
+USER node
+
+EXPOSE 3610
+
+CMD ["node", "src/app.js"]

@@ -1,0 +1,77 @@
+name: AUTH-SERVICE CI/CD
+
+on:
+  push:
+    branches: ["development"]
+  pull_request:
+    branches: ["development"]
+  workflow_dispatch:
+    inputs:
+      image_version:
+        description: "Opsional: override versi image (kosongkan untuk otomatis ambil dari package.json)"
+        required: false
+        default: ""
+
+env:
+  IMAGE_NAME: be-geosandbox-auth-service
+  DOCKERFILE_PATH: ./Dockerfile.prod
+
+jobs:
+  build-and-push:
+    name: Build & Push Image to Docker Hub
+    runs-on: ubuntu-latest
+    environment: development
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve image tag version from package.json
+        id: meta
+        shell: bash
+        run: |
+          set -e
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          VERSION="${{ github.event.inputs.image_version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION="$PKG_VERSION"
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "Error: Field 'version' pada package.json tidak ditemukan."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Target image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${VERSION}"
+
+      - name: Validate required Docker Hub secrets
+        shell: bash
+        run: |
+          set -e
+          if [ -z "${{ secrets.DOCKERHUB_USERNAME }}" ] || [ -z "${{ secrets.DOCKERHUB_TOKEN }}" ]; then
+            echo "Error: DOCKERHUB_USERNAME atau DOCKERHUB_TOKEN belum diatur di GitHub Environment 'development'."
+            exit 1
+          fi
+          echo "Docker Hub credentials verified."
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image (Dockerfile.prod)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE_PATH }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NODE_VERSION=24.16.0
