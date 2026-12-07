@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-secret
+  namespace: be-geosandbox-service
+  labels:
+    app: auth-service
+data:
+  # Application Config
+  APP_PORT: "3610"
+  NODE_ENV: "production"
+  BASE_URL: "http://localhost:30610"
+
+  # Database Connection (Non-Sensitive)
+  DB_HOST: "10.211.189.31"
+  DB_PORT: "5432"
+  DB_NAME: "db_auth_geosandbox"
+
+  # Redis Cache Connection (Non-Sensitive)
+  DATA_CACHE_HOST: "10.211.189.31"
+  DATA_CACHE_PORT: "6381"
+
+  # Nodemailer SMTP Config (Non-Sensitive)
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_SERVICE: "gmail"
+  SMTP_PORT: "465"
+  SMTP_SECURE: "true"
+
+  # Encryption Config
+  BCRYPT_SALT_ROUNDS: "12"
+
+  # RabbitMQ Connection (Non-Sensitive)
+  RABBITMQ_HOST: "10.211.189.31"
+  RABBITMQ_PORT: "5672"
