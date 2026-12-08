@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: auth-service
-  namespace: geosandbox
+  namespace: be-geosandbox-service
   labels:
     app: auth-service
 spec:
@@ -23,12 +23,14 @@ spec:
       containers:
         - name: auth-service
           image: be-geosandbox-auth-service:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           ports:
             - containerPort: 3610
           envFrom:
+            - configMapRef:
+                name: auth-service-secret
             - secretRef:
-                name: auth-service-env
+                name: auth-service-secret
           resources:
             requests:
               memory: "64Mi"
