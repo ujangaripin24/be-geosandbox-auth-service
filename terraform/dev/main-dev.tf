@@ -12,5 +12,5 @@ resource "multipass_instance" "ubuntu_server" {
   image  = "22.04"
   cpus   = 2
   memory = "2G"
-  disk   = "15G"
+  disk   = "10G"
 }
