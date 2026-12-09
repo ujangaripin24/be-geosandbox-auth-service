@@ -1,0 +1,4 @@
+GET /api/v1/users/get-all?page=1&size=10&search=user001 HTTP/1.1
+Host: localhost:8000
+Authorization: Bearer <TOKEN_JWT_ANDA>
+Accept: application/json

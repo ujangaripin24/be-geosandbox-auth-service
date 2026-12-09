@@ -1,0 +1,7 @@
+POST /api/v1/auth/login HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-Client-Type: web
+Accept: application/json
+
+{"email":"user001@gmail.com","password":"xxxxx"}
