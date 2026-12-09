@@ -12,17 +12,17 @@ const {
 const RedisClient = require("../config/data-cache.config");
 
 const RegsiterService = async (data) => {
-  let { username, email, password, role, isActive } = data;
+  let { username, email, password } = data;
   let hashedPassword = await hashPassword(password);
   let userData = await TblUsers.create({
     event_type: "EVENT_REGISTER_AUTH_SERVICE",
     username,
     email,
     password: hashedPassword,
-    role,
-    isActive,
+    role: "GUEST",
+    isActive: false,
   });
-  console.log("Data service: ", data);
+  console.log("Data service: ", { username, email });
 
   return userData;
 };
